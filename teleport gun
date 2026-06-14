@@ -1,0 +1,21 @@
+using UnityEngine;
+
+public class TeleportGun : MonoBehaviour
+{
+    public Transform player;
+    public float maxDistance = 100f;
+
+    void Update()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+            RaycastHit hit;
+
+            if (Physics.Raycast(ray, out hit, maxDistance))
+            {
+                player.position = hit.point;
+            }
+        }
+    }
+}
