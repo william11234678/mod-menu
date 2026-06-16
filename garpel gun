@@ -1,0 +1,79 @@
+using UnityEngine;
+
+public class GrapplingGun : MonoBehaviour
+{
+    [Header("References")]
+    public LineRenderer lineRenderer;
+    public Transform gunTip;
+    public Transform player;
+    public LayerMask grappleableLayers;
+
+    [Header("Grapple Settings")]
+    public float maxDistance = 100f;
+    public float springCost = 4.5f;
+    public float damperCost = 7f;
+    public float massScaleCost = 4.5f;
+
+    private Vector3 grapplePoint;
+    private SpringJoint joint;
+
+    void Update()
+    {
+        // Start grapple on button press (e.g., Left Mouse Click or VR Trigger)
+        if (Input.GetMouseButtonDown(0))
+        {
+            StartGrapple();
+        }
+        // Stop grapple when button is released
+        else if (Input.GetMouseButtonUp(0))
+        {
+            StopGrapple();
+        }
+    }
+
+    void LateUpdate()
+    {
+        DrawRope();
+    }
+
+    void StartGrapple()
+    {
+        RaycastHit hit;
+        // Cast a ray forward from the gun tip to look for geometry
+        if (Physics.Raycast(gunTip.position, gunTip.forward, out hit, maxDistance, grappleableLayers))
+        {
+            grapplePoint = hit.point;
+            
+            // Create a physics spring joint on the player
+            joint = player.gameObject.AddComponent<SpringJoint>();
+            joint.autoConfigureConnectedAnchor = false;
+            joint.connectedAnchor = grapplePoint;
+
+            // Configure how the rope behaves
+            float distanceFromPoint = Vector3.Distance(player.position, grapplePoint);
+            joint.maxDistance = distanceFromPoint * 0.8f;
+            joint.minDistance = distanceFromPoint * 0.25f;
+
+            joint.spring = springCost;
+            joint.damper = damperCost;
+            joint.massScale = massScaleCost;
+
+            lineRenderer.positionCount = 2;
+        }
+    }
+
+    void StopGrapple()
+    {
+        lineRenderer.positionCount = 0;
+        Destroy(joint);
+    }
+
+    void DrawRope()
+    {
+        // If there is no active joint, do not draw a rope
+        if (!joint) return;
+
+        lineRenderer.SetPosition(0, gunTip.position);
+        lineRenderer.SetPosition(1, grapplePoint);
+    }
+}
